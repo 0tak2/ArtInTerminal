@@ -1,0 +1,13 @@
+newmtl red
+Kd 1.0 0.25 0.2
+map_Kd checker.png
+newmtl blue
+Kd 0.2 0.5 1.0
+newmtl amber
+Kd 1.0 0.7 0.15
+newmtl green
+Kd 0.25 0.9 0.4
+newmtl ivory
+Kd 0.95 0.9 0.75
+newmtl violet
+Kd 0.7 0.3 0.95

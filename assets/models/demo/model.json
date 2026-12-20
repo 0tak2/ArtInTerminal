@@ -1,0 +1,7 @@
+{
+  "name": "Renderer test cube",
+  "source": "Art in Terminal (synthetic demonstration)",
+  "license": "CC0-1.0",
+  "model": "model.obj",
+  "demo": true
+}
