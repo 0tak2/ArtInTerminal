@@ -58,3 +58,36 @@ func TestDemoTextureAndMaterials(t *testing.T) {
 		t.Fatalf("expected two textured triangles, got %d", textured)
 	}
 }
+
+func TestGollyongpoSeed(t *testing.T) {
+	entries, err := Discover("../../assets/models")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if entries[0].Demo {
+		t.Fatal("a real heritage model should precede the demo")
+	}
+	var entry Entry
+	for _, candidate := range entries {
+		if filepath.Base(candidate.Directory) == "gollyongpo" {
+			entry = candidate
+			break
+		}
+	}
+	if entry.Name != "경복궁 곤룡포(왕)" || entry.Demo {
+		t.Fatalf("expected the installed Gollyongpo model, got %+v", entry)
+	}
+	model, err := entry.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(model.Triangles) != 11058 {
+		t.Fatalf("expected 11,058 triangles, got %d", len(model.Triangles))
+	}
+	for _, triangle := range model.Triangles {
+		texture := triangle.Material.Texture
+		if texture == nil || texture.Bounds().Dx() != 2048 || texture.Bounds().Dy() != 2048 {
+			t.Fatal("expected the original 2048x2048 base-color texture")
+		}
+	}
+}

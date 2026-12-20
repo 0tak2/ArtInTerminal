@@ -74,3 +74,28 @@ func TestRotateAndResize(t *testing.T) {
 		t.Fatalf("invalid resized frame: %d", len(frame.Cells))
 	}
 }
+
+func TestGollyongpoSeedColors(t *testing.T) {
+	model, err := gallery.LoadOBJ("../../assets/models/gollyongpo/model.obj")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var frame Frame
+	frame.Render(model, Camera{Pitch: .1, Zoom: 1}, 120, 45)
+	red, gold := 0, 0
+	for _, cell := range frame.Cells {
+		if cell.Glyph == 0 {
+			continue
+		}
+		r, g, b := float64(cell.RGB[0]), float64(cell.RGB[1]), float64(cell.RGB[2])
+		if r > 1.4*g && r > 1.4*b {
+			red++
+		}
+		if r > 80 && g > 50 && r > g && g > 1.25*b {
+			gold++
+		}
+	}
+	if red < 100 || gold < 10 {
+		t.Fatalf("expected both the red garment and its gold design, got red=%d gold=%d", red, gold)
+	}
+}
