@@ -82,6 +82,112 @@ assets/models/gollyongpo/
 메시는 정규화된 카메라 좌표에 배치되며 OBJ의 여러 메시, 재질, UV 좌표, 법선을 지원합니다.
 현 렌더러는 베이스 컬러와 방향성 조명을 사용하고, 노멀 맵, 메탈릭 맵, 스켈레탈 애니메이션은 사용하지 않습니다.
 
+### Blender CLI로 변환하기
+
+Blender 4.5 이상에서 GUI를 열지 않고 FBX를 뷰어용 OBJ, MTL, 베이스 컬러 텍스처로
+변환할 수 있습니다. 아래 명령은 곤룡포와 반가사유상처럼 베이스 컬러 이미지 하나에
+UV가 매핑된 단일 메시 에셋을 대상으로 합니다.
+
+```sh
+# macOS에서 Blender를 앱으로 설치했다면 다음 경로를 사용합니다.
+# BLENDER="/Applications/Blender.app/Contents/MacOS/Blender"
+BLENDER=blender
+FBX="/path/to/model.fbx"
+BASE_COLOR="/path/to/basecolor.png"
+MODEL_DIR="assets/models/my-model"
+MAX_TRIANGLES=11000
+
+"$BLENDER" --background --factory-startup --python-exit-code 1 --python-expr "$(cat <<'PY'
+import bpy
+import shutil
+import sys
+from pathlib import Path
+
+fbx, color, output, limit = sys.argv[sys.argv.index("--") + 1:]
+fbx = Path(fbx).resolve()
+color = Path(color).resolve()
+output = Path(output).resolve()
+limit = int(limit)
+output.mkdir(parents=True, exist_ok=True)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=str(fbx), use_anim=False, use_image_search=False)
+
+meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+if len(meshes) != 1 or len(meshes[0].data.materials) > 1:
+    raise ValueError("Expected a single mesh with one base-color material")
+obj = meshes[0]
+if not obj.data.uv_layers:
+    raise ValueError("The mesh needs UV coordinates")
+
+bpy.ops.object.select_all(action="DESELECT")
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+
+obj.data.calc_loop_triangles()
+original = len(obj.data.loop_triangles)
+if limit > 0 and original > limit:
+    modifier = obj.modifiers.new("Terminal decimation", "DECIMATE")
+    modifier.decimate_type = "COLLAPSE"
+    modifier.ratio = limit / original
+    modifier.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+obj.data.calc_loop_triangles()
+print(f"Triangles: {original} -> {len(obj.data.loop_triangles)}")
+
+obj_file = output / "model.obj"
+bpy.ops.wm.obj_export(
+    filepath=str(obj_file),
+    export_selected_objects=True,
+    forward_axis="NEGATIVE_Z",
+    up_axis="Y",
+    export_uv=True,
+    export_normals=True,
+    export_triangulated_mesh=True,
+    export_materials=False,
+    apply_modifiers=True,
+)
+
+# FBX 내부의 경로 대신 제공받은 실제 베이스 컬러를 연결합니다.
+texture_dir = output / "textures"
+texture_dir.mkdir(exist_ok=True)
+texture = texture_dir / ("basecolor" + color.suffix.lower())
+shutil.copyfile(color, texture)
+(output / "model.mtl").write_text(
+    f"newmtl BaseColor\nKd 1.0 1.0 1.0\nmap_Kd textures/{texture.name}\n",
+    encoding="utf-8",
+)
+
+text = obj_file.read_text(encoding="utf-8")
+obj_file.write_text(
+    "mtllib model.mtl\n" + text.replace("\nf ", "\nusemtl BaseColor\nf ", 1),
+    encoding="utf-8",
+)
+PY
+)" -- "$FBX" "$BASE_COLOR" "$MODEL_DIR" "$MAX_TRIANGLES"
+```
+
+`MAX_TRIANGLES=0`으로 설정하면 메시 감량 없이 삼각형 OBJ로 변환합니다. 곤룡포처럼
+이미 가벼운 에셋은 0을 사용하고, 아래와 같이 Cage 또는 저해상도 메시가 제공되는
+대용량 에셋은 11,000개 정도를 목표로 감량할 수 있습니다.
+
+| 모델 | FBX 선택 | 베이스 컬러 | MAX_TRIANGLES |
+| --- | --- | --- | ---: |
+| 경복궁 곤룡포(왕) | `SM_GB_Gollyongpo.fbx` | `T_GB_Gollyongpo_BC.png` | 0 |
+| 금동미륵보살반가사유상 | `SM_24RE0001_Cage_High.fbx` | `T_24RE0001_C.png` | 11000 |
+
+조각상처럼 부드러운 곡면이 필요한 경우 감량 후 `for face in obj.data.polygons: face.use_smooth = True`를
+추가하면 부드러운 법선으로 내보낼 수 있습니다. 여러 재질을 사용하는 모델은 재질별 UV 및 텍스처가
+유지되도록 별도로 내보낸 뒤 MTL을 구성해야 합니다.
+
+변환 후에는 위의 형식에 맞춰 `model.json`을 작성합니다. 그런 다음 모델을 목록에서 확인하고 실행합니다.
+
+```sh
+./art-in-terminal -list
+./art-in-terminal -model my-model
+```
+
 ### 시드 데이터
 
 - 원본: [경복궁 곤룡포(왕)](https://digital.khs.go.kr/heritage/catalogDetail.do?id=13984207401787107785&type=1)
