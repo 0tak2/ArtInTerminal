@@ -74,7 +74,7 @@ assets/models/gollyongpo/
 
 ### 시드 데이터
 
-- 추천 원본: [경복궁 곤룡포(왕)](https://digital.khs.go.kr/heritage/catalogDetail.do?id=13984207401787107785&type=1)
+- 원본: [경복궁 곤룡포(왕)](https://digital.khs.go.kr/heritage/catalogDetail.do?id=13984207401787107785&type=1)
 - 제공 기관: 국가유산청
 - 원본 형식: FBX/PNG
 - 이용 조건: [공공누리 제1유형](https://digital.khs.go.kr/service/instructionsForUse3.do)
@@ -82,6 +82,17 @@ assets/models/gollyongpo/
 경복궁 곤룡포(왕)이 기본 시드 모델입니다. 원본 FBX에서 11,058개의 삼각형 메시를 OBJ로
 변환했고, 원본 베이스 컬러 PNG(2048 × 2048)를 연결했습니다.
 출처는 국가유산청 국가유산 디지털 서비스이며, 공공누리 제1유형 자료를 변환하여 이용합니다.
+
+금동미륵보살반가사유상(1962-2)도 갤러리에서 선택할 수 있습니다.
+
+- 원본: [국가유산청 서라벌 천년왕경 금동반가사유상](https://www.data.go.kr/data/15165224/fileData.do)
+- 이용 조건: 공공누리 제1유형
+- 경량화: 원본 Cage 메시에서 36,376개의 삼각형을 11,000개로 줄이고 UV를 유지
+- 텍스처: 원본 베이스 컬러 PNG(1024 × 1024)
+- 모델 ID: `pensive-bodhisattva`
+
+원본 고해상도 FBX는 배포용 데이터에 포함하지 않으며, 경량화된 OBJ와 베이스 컬러
+텍스처만 갤러리에 추가합니다.
 
 렌더러 검증용 체크무늬 큐브도 갤러리에 포함되어 있습니다.
 

@@ -91,3 +91,42 @@ func TestGollyongpoSeed(t *testing.T) {
 		}
 	}
 }
+
+func TestPensiveBodhisattvaSeed(t *testing.T) {
+	const path = "../../assets/models/pensive-bodhisattva"
+	model, err := LoadOBJ(filepath.Join(path, "model.obj"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(model.Triangles) != 11000 {
+		t.Fatalf("expected 11,000 triangles after mesh decimation, got %d", len(model.Triangles))
+	}
+	for _, triangle := range model.Triangles {
+		texture := triangle.Material.Texture
+		if texture == nil || texture.Bounds().Dx() != 1024 || texture.Bounds().Dy() != 1024 {
+			t.Fatal("expected the original 1024x1024 base-color texture")
+		}
+	}
+
+	var size int64
+	err = filepath.WalkDir(path, func(file string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		size += info.Size()
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if size > 5*1024*1024 {
+		t.Fatalf("seed model must remain comparable in size to Gollyongpo, got %d bytes", size)
+	}
+}

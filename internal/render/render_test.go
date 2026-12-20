@@ -99,3 +99,31 @@ func TestGollyongpoSeedColors(t *testing.T) {
 		t.Fatalf("expected both the red garment and its gold design, got red=%d gold=%d", red, gold)
 	}
 }
+
+func TestPensiveBodhisattvaSeedRendering(t *testing.T) {
+	model, err := gallery.LoadOBJ("../../assets/models/pensive-bodhisattva/model.obj")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var frame Frame
+	camera := Camera{Pitch: .1, Zoom: 1}
+	frame.Render(model, camera, 120, 45)
+	gold := 0
+	for _, cell := range frame.Cells {
+		if cell.Glyph != 0 && cell.RGB[0] > cell.RGB[1] && cell.RGB[1] > cell.RGB[2] {
+			gold++
+		}
+	}
+	if gold < 100 {
+		t.Fatalf("expected the statue's gold surface to be rendered, got %d cells", gold)
+	}
+	initial := append([]Cell(nil), frame.Cells...)
+	camera.Rotate(1.0, 0)
+	frame.Render(model, camera, 120, 45)
+	for i, cell := range frame.Cells {
+		if cell != initial[i] {
+			return
+		}
+	}
+	t.Fatal("rotating the statue should change the frame")
+}
